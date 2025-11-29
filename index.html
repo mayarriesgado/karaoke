@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>May's Karaoke</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        padding: 20px;
+    }
+    .box {
+        background: white;
+        padding: 20px;
+        width: 500px;
+        margin: auto;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+    button {
+        padding: 10px 15px;
+        margin: 5px;
+        cursor: pointer;
+    }
+    .queue-box {
+        background: #eee;
+        padding: 10px;
+        white-space: pre-line;
+        border-radius: 6px;
+    }
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h2 style="text-align:center;">MAY'S KARAOKE</h2>
+
+    <h3>Queue Songs:</h3>
+    <div id="queueDisplay" class="queue-box">[ EMPTY ]</div>
+
+    <h3>Queue Status: <span id="queueStatus">EMPTY</span></h3>
+
+    <hr>
+
+    <button onclick="showSongBook()">1. Song Book (Add Song)</button>
+    <button onclick="playSong()">2. Play Song / Next Song</button>
+    <button onclick="exitProgram()">3. Exit</button>
+
+    <div id="output" style="margin-top:20px; white-space:pre-line;"></div>
+</div>
+
+<script>
+// ---- SONGBOOK ----
+const songBookCodes = ["1001","1002","1003","1004","1005","1006","1007","1008"];
+const songBookTitles = [
+    "Nandito Ako - Ogie Alcasid",
+    "Panalangin - Apo Hiking Society",
+    "Maybe This Time - Jovit Baldivino",
+    "Always - Bon Jovi",
+    "Dadalhin - Regine Velasquez",
+    "Heaven Knows - Rick Price",
+    "Bakit nga ba mahal kita - JK Labajo",
+    "Huling El Bimbo - Harry Styles"
+];
+
+const lyrics = [
+`Nandito Ako
+by: Ogie Alcasid
+
+Mayro'n akong nais malaman...
+(Shortened for display)
+`,
+`Panalangin
+by: Apo Hiking Society
+
+Panalangin ko sa habang-buhay...
+(Shortened)
+`,
+"Pusong Bato\n(Shortened)",
+"Always by Bon Jovi\n(Shortened)",
+"Dadalhin\n(Shortened)",
+"Versace on the Floor\n(Shortened)",
+"Buwan\n(Shortened)",
+"As It Was\n(Shortened)"
+];
+
+// ---- QUEUE ----
+const MAX = 5;
+let queue = [];
+let output = document.getElementById("output");
+
+function updateQueueDisplay() {
+    document.getElementById("queueDisplay").innerText =
+        queue.length === 0 ? "[ EMPTY ]" : queue.join("\n");
+
+    if (queue.length === 0) document.getElementById("queueStatus").innerText = "EMPTY";
+    else if (queue.length === MAX) document.getElementById("queueStatus").innerText = "FULL";
+    else document.getElementById("queueStatus").innerText = (MAX - queue.length) + " slot/s left";
+}
+
+function showSongBook() {
+    if (queue.length === MAX) {
+        output.innerText = "Queue full! Play songs first.";
+        return;
+    }
+
+    let list = "========== SONG BOOK ==========\n";
+    for (let i = 0; i < songBookCodes.length; i++) {
+        list += `${songBookCodes[i]} - ${songBookTitles[i]}\n`;
+    }
+    list += "================================\n\nEnter song code:";
+
+    let code = prompt(list);
+    if (!code) return;
+
+    let index = songBookCodes.indexOf(code);
+    if (index === -1) {
+        output.innerText = "Invalid song code!";
+        return;
+    }
+
+    queue.push(songBookTitles[index]);
+    output.innerText = "Added to queue: " + songBookTitles[index];
+    updateQueueDisplay();
+}
+
+function playSong() {
+    if (queue.length === 0) {
+        output.innerText = "Queue is empty! No song to play.";
+        return;
+    }
+
+    let current = queue.shift();
+    let index = songBookTitles.indexOf(current);
+
+    output.innerText = "Now Playing: " + current + "\n\n";
+    if (index !== -1) output.innerText += lyrics[index];
+    else output.innerText += "(No lyrics available)\n";
+
+    updateQueueDisplay();
+}
+
+function exitProgram() {
+    output.innerText = "Thank you for singing at May’s Karaoke!";
+}
+updateQueueDisplay();
+</script>
+
+</body>
+</html>
